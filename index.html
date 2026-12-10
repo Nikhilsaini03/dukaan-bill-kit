@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14213d">
+<meta name="description" content="Dukaan Bill Kit - offline billing, stock and udhar khata">
+<link rel="manifest" href="manifest.json">
+<title>Dukaan Bill Kit</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="brandmark">DK</div><div><b id="shopTitle">Dukaan Bill Kit</b><small>Billing • Stock • Khata</small></div></div>
+  <div class="top-actions"><span id="onlineStatus" class="status">● Offline-ready</span><button class="iconbtn" id="settingsBtn" title="Settings">⚙</button></div>
+</header>
+<nav class="tabs">
+  <button class="tab active" data-page="billing">🧾 Billing</button>
+  <button class="tab" data-page="products">📦 Products</button>
+  <button class="tab" data-page="khata">📒 Udhar</button>
+  <button class="tab" data-page="reports">📊 Reports</button>
+</nav>
+<main>
+<section id="billing" class="page active">
+  <div class="pagehead"><div><h1>New Bill</h1><p>Product select karo aur bill banao.</p></div><button class="secondary" id="clearCart">Clear bill</button></div>
+  <div class="billing-grid">
+    <div class="panel">
+      <div class="toolbar"><input id="productSearch" placeholder="Product search..." /><button class="secondary" id="addProductBtn">＋ Product</button></div>
+      <div id="productGrid" class="product-grid"></div>
+      <div id="emptyProducts" class="empty hidden">Abhi product nahi hai. Pehle Products tab mein product add karo.</div>
+    </div>
+    <div class="panel cart-panel">
+      <h2>Current bill</h2>
+      <label>Customer name (optional)<input id="customerName" placeholder="Customer ka naam"></label>
+      <label>Mobile number (optional)<input id="customerPhone" inputmode="numeric" placeholder="10 digit mobile"></label>
+      <div id="cartItems" class="cart-items"><div class="empty">Bill mein abhi koi item nahi hai.</div></div>
+      <div class="totals">
+        <div><span>Subtotal</span><b id="subtotal">₹0.00</b></div>
+        <div class="discount-row"><span>Discount (₹)</span><input id="discount" type="number" min="0" value="0"></div>
+        <div class="gst-row"><label class="inline"><input type="checkbox" id="gstEnabled"> GST include</label><select id="gstRate"><option value="5">5%</option><option value="12">12%</option><option value="18" selected>18%</option><option value="28">28%</option></select></div>
+        <div><span>GST</span><b id="gstAmount">₹0.00</b></div>
+        <div class="grand"><span>Total</span><b id="grandTotal">₹0.00</b></div>
+      </div>
+      <h3>Payment</h3>
+      <div class="pay-grid">
+        <label>Payment type<select id="paymentType"><option value="cash">Cash</option><option value="upi">UPI</option><option value="card">Card</option><option value="udhar">Udhar</option><option value="split">Split payment</option></select></label>
+        <label>Received amount (₹)<input type="number" id="received" min="0" placeholder="0"></label>
+      </div>
+      <div id="splitFields" class="pay-grid hidden">
+        <label>Cash (₹)<input type="number" id="splitCash" min="0" value="0"></label>
+        <label>UPI (₹)<input type="number" id="splitUpi" min="0" value="0"></label>
+        <label>Card (₹)<input type="number" id="splitCard" min="0" value="0"></label>
+      </div>
+      <div class="change-line"><span id="paymentHint">Change to return</span><b id="changeDue">₹0.00</b></div>
+      <button class="primary full" id="completeBill">Save bill & print/share</button>
+      <p class="tiny">Bills aur products is device ke browser mein offline save hote hain. Regular backup zaroor lo.</p>
+    </div>
+  </div>
+</section>
+
+<section id="products" class="page">
+  <div class="pagehead"><div><h1>Products & Stock</h1><p>Product, selling price aur available quantity manage karo.</p></div><button class="primary" id="newProduct">＋ Add product</button></div>
+  <div class="panel"><div class="toolbar"><input id="inventorySearch" placeholder="Product search..."><span class="muted" id="productCount">0 products</span></div>
+  <div class="tablewrap"><table><thead><tr><th>Product</th><th>SKU</th><th>Price</th><th>Stock</th><th></th></tr></thead><tbody id="inventoryRows"></tbody></table></div></div>
+</section>
+
+<section id="khata" class="page">
+  <div class="pagehead"><div><h1>Udhar Khata</h1><p>Customer ka baaki aur jama paisa track karo.</p></div><button class="primary" id="addCustomer">＋ Customer</button></div>
+  <div class="panel"><div class="toolbar"><input id="customerSearch" placeholder="Customer search..."><b id="udharTotal">Total udhar: ₹0</b></div><div id="customerList"></div></div>
+</section>
+
+<section id="reports" class="page">
+  <div class="pagehead"><div><h1>Reports</h1><p>Is device par save hue bills ka hisaab.</p></div><button class="secondary" id="exportCsv">Export CSV</button></div>
+  <div class="stats" id="stats"></div>
+  <div class="panel"><div class="toolbar"><h2>Recent bills</h2><button class="secondary" id="backupBtn">Backup data</button></div><div class="tablewrap"><table><thead><tr><th>Bill</th><th>Date</th><th>Customer</th><th>Payment</th><th>Total</th><th></th></tr></thead><tbody id="billRows"></tbody></table></div></div>
+  <div class="panel backup-panel"><h2>Restore backup</h2><p class="muted">Pehle se export ki hui JSON backup file select karo. Restore karne par current data replace ho jayega.</p><input type="file" id="restoreFile" accept=".json,application/json"><button class="danger" id="restoreBtn">Restore selected backup</button></div>
+</section>
+</main>
+
+<dialog id="productDialog">
+<form method="dialog" id="productForm">
+  <div class="dialog-head"><h2 id="productDialogTitle">Add product</h2><button class="iconbtn" value="cancel">✕</button></div>
+  <input type="hidden" id="editProductId">
+  <label>Product name<input id="pName" required placeholder="Example: LED TV"></label>
+  <div class="formgrid"><label>SKU / Code<input id="pSku" placeholder="Optional"></label><label>Category<input id="pCategory" placeholder="General"></label></div>
+  <div class="formgrid"><label>Selling price (₹)<input id="pPrice" type="number" min="0" step=".01" required></label><label>Stock quantity<input id="pStock" type="number" min="0" step="1" required></label></div>
+  <label>Purchase cost (₹) (optional)<input id="pCost" type="number" min="0" step=".01" value="0"></label>
+  <div class="dialog-actions"><button class="secondary" value="cancel">Cancel</button><button class="primary" id="saveProduct" value="default">Save product</button></div>
+</form>
+</dialog>
+
+<dialog id="customerDialog">
+<form method="dialog" id="customerForm">
+  <div class="dialog-head"><h2 id="customerDialogTitle">Add customer</h2><button class="iconbtn" value="cancel">✕</button></div>
+  <input type="hidden" id="editCustomerId">
+  <label>Customer name<input id="cName" required></label>
+  <label>Mobile number<input id="cPhone" inputmode="numeric"></label>
+  <div class="dialog-actions"><button class="secondary" value="cancel">Cancel</button><button class="primary" id="saveCustomer" value="default">Save</button></div>
+</form>
+</dialog>
+
+<dialog id="paymentDialog">
+<form method="dialog" id="paymentForm">
+  <div class="dialog-head"><h2>Udhar jama karein</h2><button class="iconbtn" value="cancel">✕</button></div>
+  <input type="hidden" id="paymentCustomerId">
+  <p id="paymentCustomerLabel"></p>
+  <label>Jama amount (₹)<input id="paymentAmount" type="number" min=".01" step=".01" required></label>
+  <div class="dialog-actions"><button class="secondary" value="cancel">Cancel</button><button class="primary" id="savePayment" value="default">Save payment</button></div>
+</form>
+</dialog>
+
+<dialog id="settingsDialog">
+<form method="dialog" id="settingsForm">
+  <div class="dialog-head"><h2>Shop settings</h2><button class="iconbtn" value="cancel">✕</button></div>
+  <label>Shop name<input id="settingShopName" value="Dukaan Bill Kit"></label>
+  <label>Address / phone (bill par dikhega)<input id="settingShopInfo" placeholder="Address, phone"></label>
+  <label>UPI ID (optional)<input id="settingUpi" placeholder="name@upi"></label>
+  <label>Apna UPI QR image (optional)<input id="settingQr" type="file" accept="image/*"></label>
+  <img id="qrPreview" class="qr-preview hidden" alt="UPI QR preview">
+  <div class="dialog-actions"><button class="secondary" value="cancel">Cancel</button><button class="primary" id="saveSettings" value="default">Save settings</button></div>
+</form>
+</dialog>
+
+<dialog id="billDialog">
+<div class="dialog-head"><h2>Bill saved</h2><button class="iconbtn" id="closeBill">✕</button></div>
+<div id="billPreview" class="receipt"></div>
+<div class="dialog-actions wrap"><button class="secondary" id="printBill">Print / PDF</button><button class="primary" id="shareBill">WhatsApp share</button></div>
+</dialog>
+<div id="toast" class="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
